@@ -10,6 +10,9 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY backend/ /app/
 
+RUN DJANGO_DEBUG=True USE_SQLITE=True JWT_SIGNING_KEY=collectstatic-build-only \
+    python manage.py collectstatic --noinput
+
 EXPOSE 8000
 
 # gunicorn keeps worker threads (and their database connections) alive between requests.

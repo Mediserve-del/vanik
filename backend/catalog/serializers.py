@@ -286,6 +286,18 @@ class MasterCategorySerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
+def prepare_master_product_payload(item: dict) -> dict:
+    """Normalize image fields on a raw master product import dictionary."""
+    item_data = dict(item)
+    if "images" in item_data and isinstance(item_data["images"], list):
+        if item_data["images"] and "image_url" not in item_data:
+            item_data["image_url"] = item_data["images"][0]
+    elif "image" in item_data and isinstance(item_data["image"], str) and item_data["image"].startswith("http"):
+        item_data["image_url"] = item_data["image"]
+        item_data["images"] = [item_data["image"]]
+    return item_data
+
+
 class MasterProductSerializer(serializers.ModelSerializer):
     """
     Serializer for platform-level Master Catalog products managed by Super Admin.

@@ -74,7 +74,9 @@ from config.media import serve_media
 # Uploaded images are served by Django only in debug or when SERVE_MEDIA=True (otherwise they
 # belong on object storage / a separate domain). Always through serve_media: images only, with
 # nosniff and a sandboxing Content-Security-Policy.
-if settings.DEBUG or os.environ.get('SERVE_MEDIA', '').lower() in {'true', '1', 'yes'}:
+if not settings.AWS_STORAGE_BUCKET_NAME and (
+    settings.DEBUG or os.environ.get('SERVE_MEDIA', '').lower() in {'true', '1', 'yes'}
+):
     urlpatterns += [
         re_path(
             r'^%s(?P<path>.*)$' % settings.MEDIA_URL.lstrip('/'),

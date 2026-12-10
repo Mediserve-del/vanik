@@ -35,6 +35,7 @@ from .serializers import (
     ShopCategorySerializer,
     ShopCustomAttributeSerializer,
     ShopProductSerializer,
+    prepare_master_product_payload,
 )
 
 
@@ -217,15 +218,7 @@ class MasterProductViewSet(viewsets.ModelViewSet):
         for idx, item in enumerate(items_to_process):
             if not isinstance(item, dict):
                 continue
-            item_data = dict(item)
-
-            # Normalize image fields
-            if "images" in item_data and isinstance(item_data["images"], list):
-                if item_data["images"] and "image_url" not in item_data:
-                    item_data["image_url"] = item_data["images"][0]
-            elif "image" in item_data and isinstance(item_data["image"], str) and item_data["image"].startswith("http"):
-                item_data["image_url"] = item_data["image"]
-                item_data["images"] = [item_data["image"]]
+            item_data = prepare_master_product_payload(item)
 
             serializer = MasterProductSerializer(data=item_data, context={"request": request})
             if serializer.is_valid():
